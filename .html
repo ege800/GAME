@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Villa 402 - Gelişmiş Soruşturma Portalı</title>
+    <!-- Tailwind CSS for modern responsive layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons for detective theme -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts - Inter & Courier Prime -->
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #030712;
+            color: #f3f4f6;
+        }
+        .typewriter {
+            font-family: 'Courier Prime', monospace;
+        }
+        /* Custom scrollbar for cyber-detective look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #991b1b;
+            border-radius: 3px;
+        }
+        /* Glow animations */
+        .glow-red {
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
+        }
+        .glow-blue {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+        }
+        .glow-emerald {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+        }
+        .glow-amber {
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
+        }
+        .radar-sweep {
+            animation: sweep 4s linear infinite;
+            background: conic-gradient(from 0deg, rgba(239, 68, 68, 0.15) 0deg, rgba(239, 68, 68, 0) 90deg, rgba(239, 68, 68, 0) 360deg);
+        }
+        @keyframes sweep {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-red-900 selection:text-white">
+
+<script>
+    // System database containing character specifics, secure codes, and interactive logs
+    const GAME_DB = {
+        roles: {
+            "MK-7732": {
+                name: "Mete KAĞAN",
+                title: "Savcı (Soruşturma Sorumlusu)",
+                avatar: "⚖️",
+                roleType: "investigator",
+                objectives: [
+                    "Cinayeti tüm yönleriyle açığa çıkar ve katili tespit et.",
+                    "Soruşturma odalarının güvenlik izinlerini (Otopsi, UV, Ses) yönet ve diğerlerine izin ver.",
+                    "Arda Kural'ın şüpheli savunma taktiklerinin ardındaki açıkları yakala.",
+                    "Masanın gizli bölmesini açmak için diğerlerinden alacağın ipuçlarını birleştir. (Bölme Şifresi: Kurban Selim'in vasiyetini imzalayacağı tarih olan gün ve ayın birleşimidir: 24 Aralık -> 2412)"
+                ],
+                secret: "Kurban Selim ölmeden saatler önce sana bir mesaj atmıştı: 'Mete, eğer başıma bir şey gelirse masamdaki gizli bölmeye bak. Orada adaleti sağlayacak kanıtlar var.' Ancak olay yerini ilk inceleyen Komiser Deniz sana bu bölmeden hiç bahsetmedi. Deniz bir şeyler mi gizliyor?",
+                privateFile: {
+                    locked: true,
+                    code: "CASE-109",
+                    title: "Gizli Teknik Takip Raporu",
+                    content: "TELEFON DİNLEME KAYDI: Olay gecesi 22:30. Şüpheli Avukatı Arda Kural, kimliği belirlenemeyen bir numarayla konuşuyor: '...Her şey bitti. Sorun çözüldü. Şimdi o tanığı susturmamız gerek. Melis'in çantasındaki o notu bulmalarını sağla.' Arda cinayeti örtbas etmeye çalışıyor olabilir mi?"
+                }
+            },
+            "DT-9104": {
+                name: "Deniz TEKİN",
+                title: "Komiser (Olay Yeri Uzmanı)",
+                avatar: "👮",
+                roleType: "investigator",
+                objectives: [
+                    "Olay yerinde gözden kaçan fiziksel delilleri diğerleriyle paylaş.",
+                    "Arda Kural'ın olay yerindeki şüpheli varlığı hakkında sorgulama yap.",
+                    "Savcı'dan Otopsi ve UV analiz izin kodlarını talep et."
+                ],
+                secret: "Olay yerinde, korkulukların hemen dibinde üzerinde 'A.K.' baş harfleri kazınmış altın sarısı lüks bir çakmak buldun. Bu çakmak Arda Kural'a ait. Savcı'dan izin alarak UV taramasını yaparsan bu çakmağın üzerindeki izleri kanıtlayabilirsin. İpucu kodu: ALTIN-ÇAKMAK",
+                privateFile: {
+                    locked: true,
+                    code: "VILLA-402",
+                    title: "Kapsamlı Ayakkabı İzi Raporu",
+                    content: "KRİMİNAL ANALİZ: Balkon zemininde iki farklı ayakkabı izi tespit edildi. Biri kurban Selim'e ait spor ayakkabı, diğeri ise 43 numara, özel yapım kösele İtalyan marka bir kundura. Şüpheliler arasında sadece Arda Kural bu marka ayakkabı giyiyor. Bu bilgi, itilerek düşürüldüğünü kesinleştiriyor."
+                }
+            },
+            "LS-5521": {
+                name: "Leyla SÖNMEZ",
+                title: "Leyla SÖNMEZ (Aile Avukatı)",
+                avatar: "👩‍💼",
+                roleType: "innocent",
+                objectives: [
+                    "Kurban Selim'in mirasının ve haklarının çiğnenmesini engelle.",
+                    "Kurbanın sana teslim ettiği kasa şifresini katil ele geçirmeden koru.",
+                    "Savcı Mete ile iş birliği yaparak adaleti sağla.",
+                    "Sırrındaki tarihi sadece güvendiğin kişilere söyle. (Tarih: 24 Aralık, yani 2412)"
+                ],
+                secret: "Selim ölmeden bir gün önce sana gizli bir banka kasasının şifresini vermişti: 'Leyla, bu şifre (TRUST-55) hayatımı koruyor. Eğer ölürsem, bunu sadece Savcı Mete'ye ver.' Selim, Arda'nın şirketten para kaçırdığını biliyordu. Ayrıca vasiyetini imzalayacağı tarih olarak 24 Aralık (2412) gününü belirlemişti. İpucu kodu: VASİYET",
+                privateFile: {
+                    locked: true,
+                    code: "TRUST-55",
+                    title: "İmzalanmamış Vasiyetname",
+                    content: "VASİYET TASLAĞI: '...Tüm mal varlığımı ve şirket hisselerimi Mehmetçik Vakfı ve Darüşşafaka Cemiyeti'ne bağışlıyorum.' Selim bu vasiyeti o gece imzalayacaktı. Eğer imzalasaydı, ortağı olan Arda Kural şirketteki tüm finansal gücünü kaybedecekti. Cinayetin arkasındaki asıl sebep bu olabilir mi?"
+                }
+            },
+            "AK-8840": {
+                name: "Arda KURAL",
+                title: "Arda KURAL (Katil / Şüpheli Avukatı)",
+                avatar: "🤵",
+                roleType: "killer",
+                objectives: [
+                    "Dikkati üzerinden dağıtmak için sürekli Melis Gürel'i (Şüpheli 2) suçla.",
+                    "Kurban Selim'in gizli kasasının yerini veya şifresini Leyla'dan öğrenmeye çalış.",
+                    "Savcı'nın laboratuvar dosyalarına erişimini kısıtlamaya çalış, şüphe yarat."
+                ],
+                secret: "CİNAYETİ SEN İŞLEDİN. Selim, senin şirketten zimmetine para geçirdiğini anlamıştı ve o gece vasiyetini değiştirip seni bitirecekti. Onunla balkonda tartışırken onu boğmaya çalıştın, ardından panikle aşağıya ittin. Parmak izlerini sildin ama altın çakmağını orada düşürdün. Suçu Melis'e atmak için onun çantasına sahte bir buluşma notu yerleştirdin. İpucu kodu: HESAP-99",
+                privateFile: {
+                    locked: true,
+                    code: "LEDGER-99",
+                    title: "Zimmet ve İsviçre Banka Hesapları",
+                    content: "GİZLİ HESAP DETAYLARI: Kendi adına açtığın paravan şirketler üzerinden İsviçre'deki 'Zurich Trust' hesabına 4.2 Milyon Dolar aktardığın kesinleşti. Selim bu evrakları bulmuştu. Bu dosya mahkemeye sunulursa ömür boyu hapis cezası alacaksın. Ne yapıp edip bu delilleri karartmalısın!"
+                }
+            },
+            "CA-3392": {
+                name: "Caner AKSOY",
+                title: "Caner AKSOY (Ev Sahibi / Şüpheli 1)",
+                avatar: "🏰",
+                roleType: "innocent",
+                objectives: [
+                    "Partideki konumunu savun, ev sahibi olarak cinayete ortak olmadığını kanıtla.",
+                    "Olay gecesi terastaki güvenlik kameralarının neden çalışmadığını araştır.",
+                    "Arda Kural'ın şantajlarına boyun eğmediğini Savcıya göster."
+                ],
+                secret: "Saat 21:45'te çalışma odasının önünden geçerken Arda ile Selim'in kavga ettiğini duydun. Arda, Selim'i tehdit ediyordu. Ancak Arda senin vergi kaçırdığına dair bazı belgelere sahip ve polisi ararsan seni bitireceğini söyledi. Korkuyorsun.",
+                privateFile: {
+                    locked: true,
+                    code: "VIP-PARTY",
+                    title: "Güvenlik Kamerası Log Kayıtları",
+                    content: "SİSTEM RAPORU: Teras bölgesini gören 'CAM-03' kodlu kamera, olay gecesi tam saat 22:02'de manuel olarak devre dışı bırakılmış. Devre dışı bırakma işlemi evin ana elektrik panosundan yapılmış. O panoya sadece ev halkı ve çok yakın aile dostları (Arda ve Leyla gibi) erişebilir."
+                }
+            },
+            "MG-4417": {
+                name: "Melis GÜREL",
+                title: "Melis GÜREL (Gizli Tanık / Şüpheli 2)",
+                avatar: "💃",
+                roleType: "innocent",
+                objectives: [
+                    "Çantana yerleştirilen sahte notun senin tarafondan yazılmadığını kanıtla.",
+                    "Balkondan düşme anında gördüğün o gölgenin detaylarını hatırla ve paylaş.",
+                    "Savcı'dan ses analizi yetki kodunu alıp ses kaydını temizletmeye çalış."
+                ],
+                secret: "Aslında Selim ile gizli bir ilişkin vardı. O gece onunla balkonda buluşacaktın ama balkona gittiğinde Selim'i boğazı sıkılırken gördün. Korkudan karanlık köşeye kaçtın. Katilin yüzünü görmedin ama kolundaki çok pahalı 'Patek Philippe' marka saatin parıltısını net gördün. Arda o saati takıyor! İpucu kodu: MAVİ-LİF",
+                privateFile: {
+                    locked: true,
+                    code: "SNAP-84",
+                    title: "Parti Gecesi Telefon Fotoğrafı",
+                    content: "FOTOĞRAF ANALİZİ: Saat 22:08'de teras kapısından çektiğin selfie'nin arka planında, balkon kapısında duran bir adamın silüeti görünüyor. Dikkatli bakıldığında adamın lacivert ceketinin cebinden sarkan mavi renkli ipek bir mendil/kumaş parçası seçiliyor. Bu mendil, kurbanın tırnaklarında mavi iz bırakan kumaşla birebir uyuşuyor."
+                }
+            }
+        },
+        // The authority codes generated by Prosecutor that other players can use to unlock panels
+        securityClearance: {
+            autopsy: { code: "SEC-91", unlocked: false },
+            uvScanner: { code: "SEC-34", unlocked: false },
+            audioDecoder: { code: "SEC-55", unlocked: false },
+            alibiMatrix: { code: "SEC-12", unlocked: false }
+        },
+        // Interactive Clues discovered during the game play
+        clues: {
+            "MAVİ-LİF": {
+                unlocked: false,
+                title: "Adli Lif & Tekstil Analizi",
+                content: "Kurbanın tırnak aralarında bulunan mavi liflerin, İtalya'dan özel ithal edilen %100 saf ipek ipliklerden dokunduğu saptandı. Şüphelilerden Arda Kural'ın davete katıldığı lacivert ceket bu ipliklerle dokunmuştur."
+            },
+            "ALTIN-ÇAKMAK": {
+                unlocked: false,
+                title: "Çakmak Parmak İzi Raporu",
+                content: "Korkuluklarda bulunan altın çakmağın üzerinde yapılan kimyasal tozlama sonucu net bir başparmak izi elde edildi. İz, Arda Kural'ın sağ el başparmağıyla birebir eşleşmektedir. Çakmak olay gecesi balkondaydı."
+            },
+            "VASİYET": {
+                unlocked: false,
+                title: "Miras & Bağış Belgeleri",
+                content: "Kurban Selim, şirketteki tüm hisselerini bağışlayarak Arda Kural'ın usulsüz finansal hareketlerinin önünü kesmeyi planlıyordu. Belgeler bu gece imzalanacaktı, cinayet bunu engelledi."
+            },
+            "HESAP-99": {
+                unlocked: false,
+                title: "Gizli Zimmet Hesapları",
+                content: "Arda Kural'ın 'Zurich Trust' bankası üzerinden yaptığı yasadışı para transferleri belgelendi. Kurban Selim bu dökümleri cinayetten saatler önce ele geçirmişti."
+            }
+        }
+    };
+</script>
+
+<header class="bg-slate-950 border-b border-red-900/60 p-4 sticky top-0 z-50 shadow-lg backdrop-blur-md">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded bg-red-800 flex items-center justify-center text-white font-bold animate-pulse">
+                <i class="fa-solid fa-gavel text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-wider text-red-500 typewriter">T.C. ADALET BAKANLIĞI</h1>
+                <p class="text-xs text-slate-400">Özel Soruşturma Portalı // Vaka: Villa 402 // Siber Delil Ağı</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="px-3 py-1 bg-red-950/40 border border-red-800/50 rounded text-xs text-red-400 font-mono">
+                <span id="system-time">DURUM: AKTİF İNCELEME</span>
+            </div>
+            <button onclick="toggleGlobalDossier()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded text-sm text-slate-300 font-semibold transition-all flex items-center gap-2">
+                <i class="fa-solid fa-folder-open"></i> Genel Olay Dosyası
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="max-w-7xl mx-auto p-4 flex-grow w-full grid grid-cols-1 lg:grid-cols-12 gap-6 my-4">
+
+    <!-- Left Panel: Login, User Space, Clues & Notepad (5 Columns) -->
+    <section class="lg:col-span-5 flex flex-col gap-6">
+        
+        <!-- Login Card -->
+        <div id="login-card" class="bg-slate-900 border border-slate-800 rounded-xl p-6 glow-red transition-all duration-300">
+            <div class="mb-4">
+                <h2 class="text-lg font-bold text-red-400 flex items-center gap-2">
+                    <i class="fa-solid fa-key text-red-500"></i> Karakter Giriş Paneli
+                </h2>
+                <p class="text-xs text-slate-400 mt-1">Elinizdeki kartta yazan özel şifreyi girerek kendi gizli dosyanıza erişin.</p>
+            </div>
+            
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs text-slate-400 uppercase font-mono mb-1">Erişim Şifresi / Karakter Kodu</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500">
+                            <i class="fa-solid fa-unlock-keyhole"></i>
+                        </span>
+                        <input type="password" id="char-code-input" placeholder="Örn: MK-7732" class="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 rounded-lg text-white font-mono focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 transition-all text-center tracking-widest placeholder:text-slate-700">
+                    </div>
+                </div>
+                
+                <button type="submit" class="w-full py-3 bg-red-900 hover:bg-red-800 text-white font-bold rounded-lg transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-red-900/40">
+                    Sisteme Güvenli Giriş Yap <i class="fa-solid fa-right-to-bracket"></i>
+                </button>
+            </form>
+            
+            <div class="mt-4 p-3 bg-slate-950 border border-slate-800/80 rounded-lg text-xs text-slate-400 leading-relaxed">
+                <p class="font-semibold text-slate-300 mb-1">Şifreler Nerede?</p>
+                Oyuncuların her birinin kartında bir kod yazmaktadır (Örn: Savcı Mete için <strong>MK-7732</strong>, Komiser Deniz için <strong>DT-9104</strong>, Leyla için <strong>LS-5521</strong>). Kodunuzu girerek size özel bilgileri okuyun!
+            </div>
+        </div>
+
+        <!-- Logged In Character Area -->
+        <div id="character-card" class="hidden bg-slate-900 border border-red-900/50 rounded-xl p-6 glow-blue transition-all duration-300">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+                <div class="flex items-center gap-3">
+                    <span id="char-avatar" class="text-3xl">👤</span>
+                    <div>
+                        <h2 id="char-name" class="font-bold text-lg text-white">Ad Soyad</h2>
+                        <span id="char-title" class="text-xs text-blue-400 font-mono">Unvan</span>
+                    </div>
+                </div>
+                <button onclick="handleLogout()" class="text-xs bg-slate-950 hover:bg-slate-800 px-3 py-1.5 border border-slate-800 hover:border-red-800/50 rounded text-red-400 transition-all">
+                    Çıkış Yap <i class="fa-solid fa-power-off ml-1"></i>
+                </button>
+            </div>
+
+            <!-- Tabs inside character area -->
+            <div class="flex border-b border-slate-800 mb-4 gap-1">
+                <button onclick="switchCharTab('goals')" id="tab-btn-goals" class="flex-1 py-2 text-center text-xs font-mono border-b-2 border-blue-500 text-blue-400 font-bold transition-all">GÖREVLER</button>
+                <button onclick="switchCharTab('secrets')" id="tab-btn-secrets" class="flex-1 py-2 text-center text-xs font-mono border-b-2 border-transparent text-slate-400 transition-all">GİZLİ SIRRINIZ</button>
+                <button onclick="switchCharTab('secure-files')" id="tab-btn-secure-files" class="flex-1 py-2 text-center text-xs font-mono border-b-2 border-transparent text-slate-400 transition-all flex items-center justify-center gap-1">DİJİTAL KASA <i class="fa-solid fa-lock text-[10px] text-red-500"></i></button>
+                <button onclick="switchCharTab('savci-yetki')" id="tab-btn-savci-yetki" class="hidden flex-1 py-2 text-center text-xs font-mono border-b-2 border-transparent text-amber-400 transition-all flex items-center justify-center gap-1">YETKİ VER <i class="fa-solid fa-shield-halved text-[10px]"></i></button>
+            </div>
+
+            <!-- Tab Content: Goals -->
+            <div id="char-tab-goals" class="space-y-3">
+                <h3 class="text-xs font-mono text-slate-400 uppercase">Bu Geceki Hedefleriniz:</h3>
+                <ul id="goals-list" class="space-y-2 text-sm text-slate-300 list-inside list-disc">
+                    <!-- Dynamic goals -->
+                </ul>
+            </div>
+
+            <!-- Tab Content: Secrets -->
+            <div id="char-tab-secrets" class="hidden space-y-3">
+                <div class="p-3 bg-red-950/20 border border-red-900/30 rounded-lg text-red-200 text-sm leading-relaxed typewriter">
+                    <span class="font-bold text-red-400 block mb-1">⚠️ SADECE SİZİN BİLMENİZ GEREKENLER:</span>
+                    <p id="secret-text"></p>
+                </div>
+                <p class="text-xs text-slate-400 italic">Bu bilgiyi diğer oyunculara doğrudan göstermeyin. Ancak oyun kuralları dahilinde konuşurken dilediğiniz gibi manipüle ederek kullanabilirsiniz.</p>
+            </div>
+
+            <!-- Tab Content: Secure locked files -->
+            <div id="char-tab-secure-files" class="hidden space-y-4">
+                <div id="secure-file-lock-screen" class="p-4 bg-slate-950 border border-slate-800 rounded-lg text-center">
+                    <i class="fa-solid fa-fingerprint text-3xl text-red-500 mb-2"></i>
+                    <h4 id="secure-file-title" class="text-sm font-bold text-slate-300">Kilitli Dosya: [Dosya Adı]</h4>
+                    <p class="text-xs text-slate-400 mt-1 mb-4">Bu şifreli dosyayı açmak için oyundaki ipuçlarından elde edeceğiniz kodu girin.</p>
+                    
+                    <div class="flex gap-2 max-w-[240px] mx-auto">
+                        <input type="text" id="secure-file-key" placeholder="KOD GİRİN" class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded text-center text-sm font-mono tracking-wider focus:outline-none focus:border-blue-500 text-white uppercase">
+                        <button onclick="unlockSecureFile()" class="px-4 py-2 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded text-sm transition-all">AÇ</button>
+                    </div>
+                    <div id="lock-error-msg" class="text-xs text-red-500 mt-2 hidden">Hatalı Şifre Kodu!</div>
+                </div>
+
+                <div id="secure-file-content" class="hidden p-4 bg-slate-950 border border-emerald-900/50 rounded-lg">
+                    <div class="flex items-center justify-between border-b border-emerald-900/30 pb-2 mb-2">
+                        <h4 id="unlocked-file-title" class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                            <i class="fa-solid fa-unlock text-emerald-500"></i> [Dosya Başlığı]
+                        </h4>
+                        <span class="text-[10px] px-2 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-800/50 rounded uppercase font-mono">Erişim İzin Verildi</span>
+                    </div>
+                    <p id="unlocked-file-body" class="text-sm text-slate-300 leading-relaxed font-mono whitespace-pre-line"></p>
+                </div>
+            </div>
+
+            <!-- Tab Content: Prosecutor Authorization (Savcıya Özel) -->
+            <div id="char-tab-savci-yetki" class="hidden space-y-4">
+                <div class="p-4 bg-slate-950 border border-amber-900/40 rounded-lg">
+                    <h4 class="text-sm font-bold text-amber-400 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-user-shield"></i> Adli Sistem Yetki Konsolu
+                    </h4>
+                    <p class="text-xs text-slate-400 mb-4">Diğer oyuncuların (Komiser, Avukatlar, Şüpheliler) otopsi, UV tarayıcı, ses kayıtları ve GPRS mazeret paneline erişmesini onaylayın. Kodları paylaşabilir ya da direkt panelleri açabilirsiniz.</p>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center bg-slate-900 p-2 border border-slate-800 rounded">
+                            <span class="text-xs text-slate-300 font-mono">Adli Otopsi Raporu:</span>
+                            <div class="flex items-center gap-2">
+                                <span class="bg-amber-950 border border-amber-800 text-amber-300 text-xs px-2 py-1 rounded font-mono font-bold">SEC-91</span>
+                                <button onclick="toggleGlobalClearance('autopsy')" class="px-2 py-1 bg-emerald-900 text-white rounded text-[10px] uppercase font-bold" id="yetki-btn-autopsy">Direkt Aç</button>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-900 p-2 border border-slate-800 rounded">
+                            <span class="text-xs text-slate-300 font-mono">UV Fotoğraf Analizi:</span>
+                            <div class="flex items-center gap-2">
+                                <span class="bg-amber-950 border border-amber-800 text-amber-300 text-xs px-2 py-1 rounded font-mono font-bold">SEC-34</span>
+                                <button onclick="toggleGlobalClearance('uvScanner')" class="px-2 py-1 bg-emerald-900 text-white rounded text-[10px] uppercase font-bold" id="yetki-btn-uvScanner">Direkt Aç</button>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-900 p-2 border border-slate-800 rounded">
+                            <span class="text-xs text-slate-300 font-mono">Ses Dalga Çözücü:</span>
+                            <div class="flex items-center gap-2">
+                                <span class="bg-amber-950 border border-amber-800 text-amber-300 text-xs px-2 py-1 rounded font-mono font-bold">SEC-55</span>
+                                <button onclick="toggleGlobalClearance('audioDecoder')" class="px-2 py-1 bg-emerald-900 text-white rounded text-[10px] uppercase font-bold" id="yetki-btn-audioDecoder">Direkt Aç</button>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center bg-slate-900 p-2 border border-slate-800 rounded">
+                            <span class="text-xs text-slate-300 font-mono">Mazeret & Sinyal Matrisi:</span>
+                            <div class="flex items-center gap-2">
+                                <span class="bg-amber-950 border border-amber-800 text-amber-300 text-xs px-2 py-1 rounded font-mono font-bold">SEC-12</span>
+                                <button onclick="toggleGlobalClearance('alibiMatrix')" class="px-2 py-1 bg-emerald-900 text-white rounded text-[10px] uppercase font-bold" id="yetki-btn-alibiMatrix">Direkt Aç</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shared Notepad Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+            <h3 class="text-sm font-bold text-blue-400 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-pen-to-square"></i> ORTAK SORUŞTURMA NOT DEFTERİ
+            </h3>
+            <p class="text-xs text-slate-500 mb-3">Yakaladığınız saat çelişkilerini, şüpheli hareketleri ve şifreleri buraya not edin. Tarayıcıda otomatik olarak kaydedilir.</p>
+            <textarea id="shared-notepad" class="w-full h-32 bg-slate-950 border border-slate-800 rounded-lg p-3 text-sm text-slate-200 font-mono focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 resize-none" placeholder="Örnek: Arda saat 22:10'da salonda olduğunu iddia ediyor ama Melis çığlık duyduğunda balkondan birinin kaçtığını söyledi..."></textarea>
+        </div>
+
+        <!-- Interactive Clue & Evidence Input -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 glow-emerald">
+            <h3 class="text-sm font-bold text-emerald-400 mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-magnifying-glass-chart"></i> KANIT VE İPUCU VERİTABANI
+            </h3>
+            <p class="text-xs text-slate-400 mb-4">Soruşturmada elde ettiğiniz veya belgelerde bulduğunuz <strong>KODLARI</strong> aşağıya girerek yeni adli ve kriminal verileri sisteme yükleyin.</p>
+            
+            <div class="flex gap-2 mb-4">
+                <input type="text" id="clue-search-input" placeholder="Örn: ALTIN-ÇAKMAK" class="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-emerald-300 font-mono text-center tracking-wider placeholder:text-slate-700 uppercase focus:outline-none focus:border-emerald-600">
+                <button onclick="submitClueCode()" class="px-5 bg-emerald-900 hover:bg-emerald-800 text-white font-bold rounded-lg transition-all text-sm">ARA</button>
+            </div>
+
+            <!-- List of Unlocked Clues -->
+            <div class="space-y-2 max-h-[200px] overflow-y-auto pr-1" id="clues-list-container">
+                <div class="text-[10px] text-slate-500 text-center py-2 italic border border-dashed border-slate-800 rounded">Henüz kilidi açılmış ortak kanıt bulunmuyor.</div>
+            </div>
+        </div>
+
+        <!-- Soruşturma Laboratuvarı & Paneller -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+            <h3 class="text-sm font-bold text-slate-300 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-building-columns"></i> Soruşturma Panelleri
+            </h3>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="tryAccessPanel('autopsy')" class="p-3 bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-red-900/50 rounded-lg text-left transition-all group">
+                    <i class="fa-solid fa-vial-reconciliation text-red-500 group-hover:scale-110 transition-all text-lg mb-1 block"></i>
+                    <span class="text-xs font-bold text-slate-300 block flex items-center justify-between">Otopsi Odası <span id="lock-badge-autopsy" class="text-[9px] text-red-500 font-bold"><i class="fa-solid fa-lock"></i></span></span>
+                    <span class="text-[10px] text-slate-500">Darbe & Bulgular</span>
+                </button>
+                <button onclick="tryAccessPanel('uv-scanner')" class="p-3 bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-blue-900/50 rounded-lg text-left transition-all group">
+                    <i class="fa-solid fa-camera-retro text-blue-500 group-hover:scale-110 transition-all text-lg mb-1 block"></i>
+                    <span class="text-xs font-bold text-slate-300 block flex items-center justify-between">UV Foto Analiz <span id="lock-badge-uv-scanner" class="text-[9px] text-red-500 font-bold"><i class="fa-solid fa-lock"></i></span></span>
+                    <span class="text-[10px] text-slate-500">Gizli Lifler & İzler</span>
+                </button>
+                <button onclick="tryAccessPanel('audio-decoder')" class="p-3 bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-amber-900/50 rounded-lg text-left transition-all group">
+                    <i class="fa-solid fa-wave-square text-amber-500 group-hover:scale-110 transition-all text-lg mb-1 block"></i>
+                    <span class="text-xs font-bold text-slate-300 block flex items-center justify-between">Ses Dalga Çözücü <span id="lock-badge-audio-decoder" class="text-[9px] text-red-500 font-bold"><i class="fa-solid fa-lock"></i></span></span>
+                    <span class="text-[10px] text-slate-500">Gürültü Filtreleme</span>
+                </button>
+                <button onclick="tryAccessPanel('alibi-matrix')" class="p-3 bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-indigo-900/50 rounded-lg text-left transition-all group">
+                    <i class="fa-solid fa-map-location-dot text-indigo-500 group-hover:scale-110 transition-all text-lg mb-1 block"></i>
+                    <span class="text-xs font-bold text-slate-300 block flex items-center justify-between">Mazeret & Sinyal <span id="lock-badge-alibi-matrix" class="text-[9px] text-red-500 font-bold"><i class="fa-solid fa-lock"></i></span></span>
+                    <span class="text-[10px] text-slate-500">GPRS Baz Haritası</span>
+                </button>
+                <button onclick="setActivePanel('desk-safe')" class="p-3 bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-amber-600 rounded-lg text-left transition-all group">
+                    <i class="fa-solid fa-vault text-amber-500 group-hover:scale-110 transition-all text-lg mb-1 block"></i>
+                    <span class="text-xs font-bold text-slate-300 block">Kurbanın Masası</span>
+                    <span class="text-[10px] text-slate-500">Masadaki Gizli Çekmece</span>
+                </button>
+                <button onclick="setActivePanel('accusation')" class="p-3 bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-emerald-900/50 rounded-lg text-left transition-all group">
+                    <i class="fa-solid fa-gavel text-emerald-500 group-hover:scale-110 transition-all text-lg mb-1 block"></i>
+                    <span class="text-xs font-bold text-slate-300 block">Suçlama Odası</span>
+                    <span class="text-[10px] text-slate-500">Karar & Oylama</span>
+                </button>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Right Panel: Interactive Lab Screens (7 Columns) -->
+    <section class="lg:col-span-7 flex flex-col gap-6">
+
+        <!-- SECURITY CLEARANCE WALL -->
+        <div id="panel-clearance-wall" class="hidden bg-slate-900 border border-red-900 rounded-xl p-8 text-center min-h-[400px] flex flex-col justify-center items-center">
+            <div class="w-16 h-16 rounded-full bg-red-950/50 border border-red-500 flex items-center justify-center text-red-500 mb-4 animate-pulse">
+                <i class="fa-solid fa-shield-halved text-3xl"></i>
+            </div>
+            <h2 class="text-xl font-bold text-red-500 mb-2">ERİŞİM ENGELLENDİ: GÜVENLİK KİLİDİ</h2>
+            <p class="text-sm text-slate-400 max-w-md mx-auto mb-6">İncelemek istediğiniz adli tıp laboratuvarı veya kanıt analiz sistemi kilitlenmiştir. Erişim sağlamak için <strong>Savcı Mete Kağan'ın onay vermesi</strong> veya size özel ürettiği geçici yetki kodunu paylaşması gerekir.</p>
+            
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 max-w-sm w-full">
+                <label class="block text-xs font-mono text-slate-500 uppercase mb-2">Erişim İzin Kodunu Girin</label>
+                <div class="flex gap-2">
+                    <input type="text" id="clearance-key-input" placeholder="SEC-XX" class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded text-center font-mono text-white placeholder:text-slate-800 uppercase focus:outline-none focus:border-red-600">
+                    <button onclick="submitClearanceKey()" class="px-5 bg-red-900 hover:bg-red-800 text-white rounded font-bold text-sm transition-all">ONAYLA</button>
+                </div>
+                <p id="clearance-error-msg" class="text-xs text-red-500 mt-2 hidden">Geçersiz veya Hatalı Güvenlik Kodu!</p>
+            </div>
+        </div>
+
+        <!-- Case Public Dossier -->
+        <div id="panel-general-dossier" class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                <h2 class="text-lg font-bold text-slate-300 flex items-center gap-2">
+                    <i class="fa-solid fa-file-invoice text-red-500"></i> GENEL OLAY DOSYASI (Vaka Raporu)
+                </h2>
+                <span class="text-[10px] px-2 py-0.5 bg-red-950 text-red-400 border border-red-900/50 rounded font-mono">Herkese Açık Evraklar</span>
+            </div>
+            
+            <div class="space-y-4 max-h-[600px] overflow-y-auto pr-2">
+                <div class="p-4 bg-slate-950 border border-slate-800 rounded-lg">
+                    <h3 class="text-xs font-mono text-red-400 uppercase mb-2">Özet Bilgi</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Saat 22:15 civarında, lüks villaların bulunduğu sitedeki 402 nolu villanın terasından bir kişi boşluğa düşmüştür. Kurbanın, ünlü iş adamı <strong>Selim</strong> olduğu teşhis edilmiştir. İlk belirlemelere göre olay "intihar" olarak kayda geçirilmek istense de, savcılık talimatıyla dosya cinayet şüphesiyle açık tutulmuş ve villada bulunan şüpheliler sorguya çekilmiştir.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 bg-slate-950 border border-slate-800 rounded-lg">
+                        <h4 class="text-xs font-mono text-slate-400 uppercase mb-1">Olay Yeri Adresi</h4>
+                        <p class="text-sm text-slate-300">Yıldız Yamaçları Villaları, Villa 402, Teras Katı</p>
+                    </div>
+                    <div class="p-4 bg-slate-950 border border-slate-800 rounded-lg">
+                        <h4 class="text-xs font-mono text-slate-400 uppercase mb-1">Tahmini Ölüm Zamanı</h4>
+                        <p class="text-sm text-slate-300">Bu Gece, Saat 22:10 - 22:20 arası</p>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-950 border border-slate-800 rounded-lg">
+                    <h4 class="text-xs font-mono text-red-400 uppercase mb-2">Resmi İfade Özetleri</h4>
+                    <div class="space-y-3 text-xs text-slate-300 divide-y divide-slate-800">
+                        <div class="pt-2">
+                            <span class="font-bold text-slate-200">Caner Aksoy (Ev Sahibi):</span> "Saat 22:00'de herkesi terasa çağırdım. Selim biraz gergindi. Sonra balkona yalnız gitti. 15 dakika sonra çığlık duyduk."
+                        </div>
+                        <div class="pt-2">
+                            <span class="font-bold text-slate-200">Melis Gürel (Gizli Tanık):</span> "Balkonda Selim'in yalnız olduğu yalan. Saat 22:05'te sigara içmeye çıktığımda karanlıkta boğuk tartışmalar duydum. 'Bunu yapamazsın' diyorlardı."
+                        </div>
+                        <div class="pt-2">
+                            <span class="font-bold text-slate-200">Arda Kural (Katil / Şüpheli Avukatı):</span> "Selim ile en son 21:50'de konuştum, çok neşeliydi. Melis'in iddiaları uydurma. O kız Selim'in mirasına göz koymuştu, yalan söylüyor."
+                        </div>
+                        <div class="pt-2">
+                            <span class="font-bold text-slate-200">Leyla Sönmez (Aile Avukatı):</span> "Selim kesinlikle intihar etmedi. Benden son vasiyetname taslağını hazırlamamı istemişti. Birilerinden şüpheleniyordu."
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Autopsy Panel -->
+        <div id="panel-autopsy" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                <h2 class="text-lg font-bold text-red-500 flex items-center gap-2">
+                    <i class="fa-solid fa-person-falling-burst"></i> ADLİ TIP OTOPSİ ODASI
+                </h2>
+                <span class="text-[10px] px-2 py-0.5 bg-red-950 text-red-400 border border-red-900/50 rounded font-mono">Etkileşimli Analiz</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <!-- Autopsy Visual (Left) -->
+                <div class="md:col-span-5 flex flex-col items-center justify-center bg-slate-950 border border-slate-800 rounded-xl p-4 min-h-[320px] relative overflow-hidden">
+                    <svg viewBox="0 0 100 100" class="w-full max-w-[200px] h-auto stroke-slate-700 stroke-2 fill-none select-none">
+                        <!-- Head -->
+                        <circle cx="50" cy="18" r="8" class="hover:stroke-red-500 cursor-pointer transition-all" onclick="showAutopsyPoint('head')" />
+                        <!-- Neck -->
+                        <line x1="50" y1="26" x2="50" y2="30" class="hover:stroke-red-500 cursor-pointer transition-all stroke-[4]" onclick="showAutopsyPoint('neck')" />
+                        <!-- Spine / Torso -->
+                        <rect x="42" y="30" width="16" height="30" rx="3" class="hover:stroke-red-500 cursor-pointer transition-all" onclick="showAutopsyPoint('torso')" />
+                        <!-- Left Arm -->
+                        <path d="M42,32 L25,50" class="hover:stroke-red-500 cursor-pointer transition-all" onclick="showAutopsyPoint('leftarm')" />
+                        <!-- Right Arm -->
+                        <path d="M58,32 L75,50" class="hover:stroke-red-500 cursor-pointer transition-all" onclick="showAutopsyPoint('rightarm')" />
+                        <!-- Left Leg -->
+                        <path d="M45,60 L38,90" class="hover:stroke-red-500 cursor-pointer transition-all" onclick="showAutopsyPoint('legs')" />
+                        <!-- Right Leg -->
+                        <path d="M55,60 L62,90" class="hover:stroke-red-500 cursor-pointer transition-all" onclick="showAutopsyPoint('legs')" />
+                        
+                        <!-- Hotspots -->
+                        <circle cx="50" cy="28" r="2" class="fill-red-500 stroke-none animate-ping" />
+                        <circle cx="73" cy="49" r="2" class="fill-red-500 stroke-none animate-ping" />
+                    </svg>
+                    <p class="text-[10px] text-slate-500 mt-2 text-center">İncelemek istediğiniz vücut bölgesine tıklayın.</p>
+                </div>
+
+                <!-- Autopsy Details (Right) -->
+                <div class="md:col-span-7 flex flex-col justify-between">
+                    <div class="p-4 bg-slate-950 border border-slate-800 rounded-lg min-h-[220px]">
+                        <h3 class="text-xs font-mono text-red-400 uppercase mb-2" id="autopsy-point-title">İnceleme Noktası Seçin</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed whitespace-pre-line" id="autopsy-point-text">
+                            Şemadaki kırmızı dalgalı işaretli bölgelere tıklayarak adli tıp uzmanlarının ulaştığı mikroskobik darbe bulgularını inceleyin. Bu bulgular düşüşten önceki boğuşmanın detaylarını verebilir.
+                        </p>
+                    </div>
+
+                    <div class="mt-4 p-3 bg-red-950/20 border border-red-900/30 rounded-lg text-xs text-slate-300">
+                        <strong class="text-red-400">Laboratuvar Notu:</strong> Kurbanın boyun kemiğinde oluşan mikroskobik hasar, kurbanın düşmeden hemen önce arkadan sıkıştırıldığını gösteriyor. Kendini atan bir intihar kurbanında bu hasarın oluşması imkansızdır.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive UV Scanner Panel -->
+        <div id="panel-uv-scanner" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                <h2 class="text-lg font-bold text-blue-400 flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> GÖRSEL FORENSİK & UV TARAMA
+                </h2>
+                <span class="text-[10px] px-2 py-0.5 bg-blue-950 text-blue-400 border border-blue-900/50 rounded font-mono">Düzeltme & Filtreleme</span>
+            </div>
+
+            <p class="text-xs text-slate-400 mb-4">Olay mahallinden toplanan fotoğrafı inceleyin. "UV Filtresini Çalıştır" butonuna basarak çıplak gözle görülmeyen kimyasal, parmak izi ve lif kalıntılarını tarayın.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                <!-- Visual Canvas Area -->
+                <div class="md:col-span-7 bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col items-center justify-center relative min-h-[300px]">
+                    <div class="relative w-full max-w-[340px] aspect-square rounded-lg border border-slate-800 overflow-hidden transition-all duration-500" id="photo-frame">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900 to-indigo-950/40 flex items-center justify-center">
+                            <!-- Balcony graphic -->
+                            <div class="absolute bottom-0 w-full h-24 border-t-4 border-slate-700 bg-slate-900/80 flex justify-around p-2">
+                                <div class="w-2 h-full bg-slate-700 rounded"></div>
+                                <div class="w-2 h-full bg-slate-700 rounded"></div>
+                                <div class="w-2 h-full bg-slate-700 rounded"></div>
+                                <div class="w-2 h-full bg-slate-700 rounded"></div>
+                                <div class="w-2 h-full bg-slate-700 rounded"></div>
+                            </div>
+                            <!-- A dropped golden spark (lighter) -->
+                            <div class="absolute bottom-2 left-1/3 w-3 h-5 bg-amber-400 rounded-sm rotate-45 animate-pulse" id="lighter-glint"></div>
+                            <!-- Blue fiber particle -->
+                            <div class="absolute top-1/2 right-1/4 w-12 h-1 bg-blue-500/80 rounded blur-[1px] rotate-12 hidden" id="uv-blue-fiber"></div>
+                            <!-- Handprint smudge -->
+                            <div class="absolute bottom-16 right-1/3 text-emerald-400/50 text-xl font-bold font-mono opacity-0 transition-opacity duration-700 select-none" id="uv-fingerprints">
+                                <i class="fa-solid fa-fingerprint animate-pulse text-3xl"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- Dynamic UV Light Filter -->
+                        <div id="uv-lens-overlay" class="absolute inset-0 bg-purple-900/40 mix-blend-color-dodge opacity-0 transition-opacity duration-500 pointer-events-none"></div>
+                        <div id="grid-overlay" class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:20px_20px] pointer-events-none"></div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="md:col-span-5 flex flex-col justify-between gap-4">
+                    <div class="space-y-3">
+                        <h3 class="text-xs font-mono text-slate-400 uppercase">Filtre Kontrolleri</h3>
+                        <button onclick="toggleFilter('uv')" class="w-full py-2.5 bg-blue-950 hover:bg-blue-900 border border-blue-800 text-blue-300 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> UV Filtresi (Ultraviyole Işık)
+                        </button>
+                        <button onclick="toggleFilter('zoom')" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass-plus"></i> Balkon Korkuluğuna Yakınlaş
+                        </button>
+                    </div>
+
+                    <div class="p-4 bg-slate-950 border border-slate-800 rounded-lg min-h-[140px]">
+                        <h4 class="text-xs font-mono text-blue-400 uppercase mb-1">Görsel Kanıt Günlüğü</h4>
+                        <p id="uv-analysis-text" class="text-xs text-slate-400 leading-relaxed">
+                            Filtreleri aktif ederek olay yeri görselinde gizli kalmış mikro-kanıtları gün yüzüne çıkarın.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Audio Reconstruction Panel -->
+        <div id="panel-audio-decoder" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                <h2 class="text-lg font-bold text-amber-500 flex items-center gap-2">
+                    <i class="fa-solid fa-volume-high"></i> SES FREKANS DEKODERİ
+                </h2>
+                <span class="text-[10px] px-2 py-0.5 bg-amber-950 text-amber-400 border border-amber-900/50 rounded font-mono">Analog Sinyal Filtreleme</span>
+            </div>
+
+            <p class="text-xs text-slate-400 mb-4">Melis Gürel'in cep telefonundan alınan ve balkondaki tartışmayı kaydeden cızırtılı ses dosyasını analiz edin. Parazitleri temizlemek için frekans potlarını ayarlayın.</p>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-6 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-xs font-mono text-amber-500">DOSYA: SES-REC_402.WAV</span>
+                    <span class="text-xs font-mono text-slate-500" id="audio-timer">00:00 / 00:08</span>
+                </div>
+                
+                <!-- Waveform representing audio -->
+                <div class="h-20 flex items-center justify-center gap-[4px] px-4" id="soundwave-container">
+                    <div class="w-1.5 h-6 bg-amber-600 rounded-full transition-all duration-150"></div>
+                    <div class="w-1.5 h-12 bg-amber-600 rounded-full transition-all duration-150"></div>
+                    <div class="w-1.5 h-16 bg-amber-500 rounded-full transition-all duration-150"></div>
+                    <div class="w-1.5 h-8 bg-amber-500 rounded-full transition-all duration-150"></div>
+                    <div class="w-1.5 h-20 bg-amber-400 rounded-full transition-all duration-150 animate-pulse"></div>
+                    <div class="w-1.5 h-14 bg-amber-500 rounded-full transition-all duration-150"></div>
+                    <div class="w-1.5 h-10 bg-amber-600 rounded-full transition-all duration-150"></div>
+                    <div class="w-1.5 h-4 bg-amber-600 rounded-full transition-all duration-150"></div>
+                    <div class="w-1.5 h-12 bg-amber-500 rounded-full transition-all duration-150"></div>
+                    <div class="w-1.5 h-18 bg-amber-400 rounded-full transition-all duration-150"></div>
+                    <div class="w-1.5 h-6 bg-amber-600 rounded-full transition-all duration-150"></div>
+                </div>
+
+                <div class="flex items-center justify-center gap-4 mt-4">
+                    <button onclick="playSimulatedAudio()" class="px-5 py-2.5 bg-amber-900 hover:bg-amber-800 text-white rounded-lg text-sm font-bold flex items-center gap-2 transition-all">
+                        <i class="fa-solid fa-play"></i> Sesi Oynat / Dinle
+                    </button>
+                    <span id="audio-status-pill" class="text-[10px] px-3 py-1 bg-slate-900 border border-slate-800 text-slate-400 rounded font-mono uppercase">Hazır</span>
+                </div>
+            </div>
+
+            <!-- Frequency Decrypter Sliders -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 bg-slate-950 border border-slate-800 rounded-lg">
+                    <label class="block text-xs font-mono text-slate-400 uppercase mb-2">Parazit Baskılayıcı (Gürültü Filtresi)</label>
+                    <input type="range" id="filter-noise" min="0" max="100" value="20" class="w-full accent-amber-500 bg-slate-900 rounded" oninput="updateAudioAnalysis()">
+                    <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                        <span>Düşük</span>
+                        <span>Maksimum</span>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-slate-950 border border-slate-800 rounded-lg">
+                    <label class="block text-xs font-mono text-slate-400 uppercase mb-2">Konuşma Frekansı Netleştirici (Vokal Boost)</label>
+                    <input type="range" id="filter-voice" min="0" max="100" value="10" class="w-full accent-amber-500 bg-slate-900 rounded" oninput="updateAudioAnalysis()">
+                    <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                        <span>Zayıf Sinyal</span>
+                        <span>Berrak Sinyal</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-amber-950/20 border border-amber-900/30 rounded-lg text-xs text-amber-200 leading-relaxed mt-4">
+                <strong class="text-amber-400">Analiz Penceresi:</strong>
+                <p id="audio-analysis-output" class="mt-1">Frekans potlarını doğru hizaya getirdiğinizde (Gürültü Filtresi > 65% ve Vokal Boost > 75%), cızırtının altından sıyrılan asıl konuşmalar burada belirecektir. Bu konuşma size gizli bir kod verebilir!</p>
+            </div>
+        </div>
+
+        <!-- NEW: Alibi Matrix & GPRS Tracking Panel -->
+        <div id="panel-alibi-matrix" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                <h2 class="text-lg font-bold text-indigo-400 flex items-center gap-2">
+                    <i class="fa-solid fa-map-location-dot"></i> MAZERET & SİNYAL MATRİSİ
+                </h2>
+                <span class="text-[10px] px-2 py-0.5 bg-indigo-950 text-indigo-400 border border-indigo-900/50 rounded font-mono">GPRS Analiz Modülü</span>
+            </div>
+            
+            <p class="text-xs text-slate-400 mb-4">Şüphelilerin olay anındaki (saat 22:10 - 22:15) mazeretlerini sorgulama ifadelerine göre doğrulayın. Çelişkili mazeretleri "YALAN" olarak, tutarlı mazeretleri "GERÇEK" olarak işaretleyin. Tüm durumları doğru saptarsanız baz istasyonundan o ana ait telefon konum haritasını (GPRS Sinyal Radarı) çekebilirsiniz!</p>
+            
+            <div class="space-y-3 bg-slate-950 p-4 border border-slate-850 rounded-lg mb-6">
+                <!-- Arda Kural -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 border-b border-slate-900 pb-3">
+                    <div>
+                        <span class="text-xs font-bold text-slate-300">Arda Kural (Şüpheli Avukatı)</span>
+                        <p class="text-[11px] text-slate-500">Mazereti: "Saat 22:00'den sonra bar/salon kısmında yalnız konyak içiyordum. Kimseyle kavga etmedim."</p>
+                    </div>
+                    <select id="alibi-val-arda" class="bg-slate-900 border border-slate-800 text-xs text-slate-300 rounded p-1.5 focus:outline-none focus:border-indigo-500">
+                        <option value="">Seçiniz...</option>
+                        <option value="true">GERÇEK</option>
+                        <option value="false">YALAN</option>
+                    </select>
+                </div>
+                <!-- Caner Aksoy -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 border-b border-slate-900 pb-3">
+                    <div>
+                        <span class="text-xs font-bold text-slate-300">Caner Aksoy (Ev Sahibi)</span>
+                        <p class="text-[11px] text-slate-500">Mazereti: "Kamera 22:02'de kapandı ama ben o sırada mutfakta catering çalışanlarıyla servis planlıyordum."</p>
+                    </div>
+                    <select id="alibi-val-caner" class="bg-slate-900 border border-slate-800 text-xs text-slate-300 rounded p-1.5 focus:outline-none focus:border-indigo-500">
+                        <option value="">Seçiniz...</option>
+                        <option value="true">GERÇEK</option>
+                        <option value="false">YALAN</option>
+                    </select>
+                </div>
+                <!-- Melis Gürel -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 border-b border-slate-900 pb-3">
+                    <div>
+                        <span class="text-xs font-bold text-slate-300">Melis Gürel (Gizli Tanık)</span>
+                        <p class="text-[11px] text-slate-500">Mazereti: "O sırada terasın gölgelik karanlık bir köşesinde sigara içiyordum. Tartışmayı duydum ama karışmadım."</p>
+                    </div>
+                    <select id="alibi-val-melis" class="bg-slate-900 border border-slate-800 text-xs text-slate-300 rounded p-1.5 focus:outline-none focus:border-indigo-500">
+                        <option value="">Seçiniz...</option>
+                        <option value="true">GERÇEK</option>
+                        <option value="false">YALAN</option>
+                    </select>
+                </div>
+                <!-- Leyla Sönmez -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 pb-1">
+                    <div>
+                        <span class="text-xs font-bold text-slate-300">Leyla Sönmez (Aile Avukatı)</span>
+                        <p class="text-[11px] text-slate-500">Mazereti: "Giriş katındaki çalışma odasında vasiyet taslağının maddelerini kontrol ediyordum."</p>
+                    </div>
+                    <select id="alibi-val-leyla" class="bg-slate-900 border border-slate-800 text-xs text-slate-300 rounded p-1.5 focus:outline-none focus:border-indigo-500">
+                        <option value="">Seçiniz...</option>
+                        <option value="true">GERÇEK</option>
+                        <option value="false">YALAN</option>
+                    </select>
+                </div>
+                
+                <button onclick="checkAlibis()" class="w-full mt-4 py-2 bg-indigo-950 border border-indigo-800 text-indigo-300 rounded text-xs font-mono font-bold hover:bg-indigo-900 transition-all">Mazeretleri Çapraz Kontrol Et</button>
+            </div>
+
+            <!-- Signal Radar Screen (Unlocked when alibi matrix is solved) -->
+            <div id="signal-radar-screen" class="hidden bg-slate-950 border border-red-900/40 rounded-lg p-6 relative overflow-hidden">
+                <h3 class="text-xs font-mono text-red-500 uppercase mb-4 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span> 22:12 BAZ İSTASYONU GPRS SINYAL ANALİZ RADARI
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                    <!-- Radar Graphic -->
+                    <div class="md:col-span-6 flex items-center justify-center relative aspect-square bg-slate-900 border border-slate-800 rounded-full overflow-hidden">
+                        <!-- Radar Lines -->
+                        <div class="absolute inset-0 border border-dashed border-red-500/10 rounded-full scale-75"></div>
+                        <div class="absolute inset-0 border border-dashed border-red-500/20 rounded-full scale-50"></div>
+                        <div class="absolute inset-0 border border-dashed border-red-500/30 rounded-full scale-25"></div>
+                        <!-- Crosshair -->
+                        <div class="absolute left-1/2 top-0 bottom-0 border-l border-red-500/10 -translate-x-1/2"></div>
+                        <div class="absolute top-1/2 left-0 right-0 border-t border-red-500/10 -translate-y-1/2"></div>
+                        <!-- Sweeper -->
+                        <div class="absolute inset-0 rounded-full radar-sweep pointer-events-none"></div>
+                        
+                        <!-- Suspect Hotspots -->
+                        <!-- Selim (Kurban) -->
+                        <div class="absolute left-[52%] top-[30%] group cursor-pointer" onclick="showRadarSignal('selim')">
+                            <span class="relative flex h-3 w-3">
+                              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                              <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                            </span>
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[9px] font-mono text-red-400 opacity-80 group-hover:opacity-100 bg-slate-950 px-1 border border-red-950 rounded">Selim</span>
+                        </div>
+                        <!-- Arda -->
+                        <div class="absolute left-[54%] top-[34%] group cursor-pointer" onclick="showRadarSignal('arda')">
+                            <span class="relative flex h-3 w-3">
+                              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                              <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+                            </span>
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[9px] font-mono text-amber-400 opacity-80 group-hover:opacity-100 bg-slate-950 px-1 border border-amber-950 rounded">Arda</span>
+                        </div>
+                        <!-- Melis -->
+                        <div class="absolute left-[45%] top-[25%] group cursor-pointer" onclick="showRadarSignal('melis')">
+                            <span class="relative flex h-3 w-3">
+                              <span class="relative inline-flex rounded-full h-3 w-3 bg-indigo-500"></span>
+                            </span>
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[9px] font-mono text-indigo-400 opacity-80 bg-slate-950 px-1 border border-indigo-950 rounded font-bold">Melis</span>
+                        </div>
+                        <!-- Caner -->
+                        <div class="absolute left-[30%] top-[70%] group cursor-pointer" onclick="showRadarSignal('caner')">
+                            <span class="relative flex h-3 w-3">
+                              <span class="relative inline-flex rounded-full h-3 w-3 bg-slate-400"></span>
+                            </span>
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[9px] font-mono text-slate-400 opacity-80 bg-slate-950 px-1 border border-slate-950 rounded">Caner</span>
+                        </div>
+                        <!-- Leyla -->
+                        <div class="absolute left-[70%] top-[65%] group cursor-pointer" onclick="showRadarSignal('leyla')">
+                            <span class="relative flex h-3 w-3">
+                              <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                            </span>
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[9px] font-mono text-emerald-400 opacity-80 bg-slate-950 px-1 border border-emerald-950 rounded">Leyla</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Radar Output -->
+                    <div class="md:col-span-6 flex flex-col justify-between">
+                        <div class="p-3 bg-slate-900 border border-slate-800 rounded text-xs min-h-[140px]">
+                            <h4 id="radar-signal-title" class="font-bold text-red-400 font-mono mb-1">Cihaz Sinyali Seçin</h4>
+                            <p id="radar-signal-desc" class="text-slate-400 leading-relaxed font-sans">
+                                Sol taraftaki radar ekranında yer alan renkli sinyal noktalarına tıklayarak, ilgili cep telefonunun cinayet anındaki (Saat 22:12) tam konum dökümünü inceleyin.
+                            </p>
+                        </div>
+                        
+                        <div class="p-3 bg-red-950/20 border border-red-900/30 rounded text-[11px] text-slate-300 leading-relaxed">
+                            <strong class="text-red-400">Mazeret Çelişkisi Bulgusu:</strong> Arda Kural, olay saatinde binanın zemin katındaki barda içkisini yalnız yudumladığını iddia etmişti. Ancak sinyal verileri onun cep telefonunun tam 22:12'de teras balkonunda kurbanın telefonuyla neredeyse bitişik konumda olduğunu gösteriyor!
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW: Kurbanın Gizli Çelik Çekmecesi (Safe Box) -->
+        <div id="panel-desk-safe" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                <h2 class="text-lg font-bold text-amber-500 flex items-center gap-2">
+                    <i class="fa-solid fa-vault"></i> GİZLİ MASA ÇEKMECESİ (Kasa Bölmesi)
+                </h2>
+                <span class="text-[10px] px-2 py-0.5 bg-amber-950 text-amber-400 border border-amber-900/50 rounded font-mono">Selim'in Çalışma Masası</span>
+            </div>
+
+            <p class="text-xs text-slate-400 mb-6">Savcı Mete Kağan'ın gizli mesajında bahsedilen, kurbanın çalışma masasının altındaki gizli çelik çekmece. Bu kasanın açılması için 4 haneli bir şifre kodu gerekmektedir. Şifreye dair ipucu Leyla Sönmez'in gizli vasiyetname hazırlık notlarında saklı olabilir.</p>
+
+            <!-- Safe UI graphic -->
+            <div id="desk-safe-lock-screen" class="max-w-md mx-auto bg-slate-950 border border-slate-800 rounded-xl p-6 text-center shadow-2xl">
+                <div class="w-16 h-16 rounded-full bg-slate-900 border-2 border-slate-700 flex items-center justify-center mx-auto mb-4 relative">
+                    <div class="w-2 h-8 bg-amber-500 rounded-full origin-bottom rotate-0 transition-transform duration-1000" id="safe-dial-pointer"></div>
+                </div>
+                
+                <h3 class="text-xs font-mono text-slate-500 uppercase mb-3">Güvenli 4 Haneli Erişim PIN Kodu</h3>
+                
+                <div class="flex justify-center gap-2 mb-6">
+                    <input type="text" maxlength="1" id="pin-dig-1" class="w-12 h-14 bg-slate-900 border-2 border-slate-800 rounded-lg text-2xl font-bold font-mono text-amber-500 text-center focus:outline-none focus:border-amber-500" onkeyup="moveNextPin(1, 'pin-dig-2')">
+                    <input type="text" maxlength="1" id="pin-dig-2" class="w-12 h-14 bg-slate-900 border-2 border-slate-800 rounded-lg text-2xl font-bold font-mono text-amber-500 text-center focus:outline-none focus:border-amber-500" onkeyup="moveNextPin(2, 'pin-dig-3')">
+                    <input type="text" maxlength="1" id="pin-dig-3" class="w-12 h-14 bg-slate-900 border-2 border-slate-800 rounded-lg text-2xl font-bold font-mono text-amber-500 text-center focus:outline-none focus:border-amber-500" onkeyup="moveNextPin(3, 'pin-dig-4')">
+                    <input type="text" maxlength="1" id="pin-dig-4" class="w-12 h-14 bg-slate-900 border-2 border-slate-800 rounded-lg text-2xl font-bold font-mono text-amber-500 text-center focus:outline-none focus:border-amber-500" onkeyup="checkDeskSafePIN()">
+                </div>
+                
+                <div id="safe-pin-error" class="text-xs text-red-500 hidden mb-2">Hatalı Şifre PIN Kombinasyonu!</div>
+                <button onclick="checkDeskSafePIN()" class="px-6 py-2 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold rounded text-sm transition-all shadow-lg hover:shadow-amber-500/30">Mekanizmayı Döndür & Aç</button>
+            </div>
+
+            <!-- Safe Content (Unlocked state) -->
+            <div id="desk-safe-unlocked-content" class="hidden bg-slate-950 border border-amber-500/30 rounded-lg p-5">
+                <div class="flex items-center justify-between border-b border-amber-500/20 pb-2 mb-4">
+                    <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+                        <i class="fa-solid fa-folder-open text-amber-500"></i> ÇEKMECEDEN ÇIKAN GİZLİ AJANDA YAPRAĞI
+                    </h3>
+                    <span class="text-[10px] px-2 py-0.5 bg-amber-950 text-amber-300 border border-amber-900/50 rounded uppercase font-mono">Bölme Açıldı</span>
+                </div>
+                
+                <div class="space-y-4 text-xs font-mono text-slate-300 leading-relaxed leading-relaxed">
+                    <p class="italic bg-slate-900/50 p-3 rounded border border-slate-800">
+                        "Eğer bu ajandayı okuyorsan, Mete... Korktuğum başıma gelmiş demektir. Arda, İsviçre'deki Zurich Trust hesaplarından yaptığımız tüm transferleri paravan şirketler üzerine geçirerek zimmetine çekmiş. Belgeler bu kasada. Eğer vasiyetimi 24 Aralık akşamı (yani bu gece) imzalayabilirsem, onu tamamen bitirecektim. O bunu öğrendi. Beni tehdit ediyor. Odamdaki ipek mendilli lacivert ceketinin cebinden çıkardığım o paravan şirket listesi her şeyi kanıtlayacak..."
+                    </p>
+                    <div class="p-3 bg-amber-950/20 border border-amber-900/30 rounded text-slate-300 font-sans">
+                        <strong class="text-amber-400">Bulunan Somut Delil:</strong> Kurbanın el yazısı ajandası ve zimmet transfer evrakları ortaya çıktı. Ajandadaki mavi ipek iplik tespiti, olay yerindeki mavi ipek lifleriyle doğrudan örtüşüyor! Bu da cinayetin asıl amacını sarsılmaz şekilde ortaya koyuyor.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Accusation Board Panel -->
+        <div id="panel-accusation" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                <h2 class="text-lg font-bold text-emerald-500 flex items-center gap-2">
+                    <i class="fa-solid fa-gavel"></i> MAHKEME & SORUŞTURMA KARAR ODASI
+                </h2>
+                <span class="text-[10px] px-2 py-0.5 bg-emerald-950 text-emerald-400 border border-emerald-900/50 rounded font-mono">Resmi Karar Yetkisi</span>
+            </div>
+
+            <p class="text-xs text-slate-400 mb-6">Tüm delilleri tarttınız, ipuçlarını, GPRS sinyallerini ve şifreli masa çekmecesini çözdünüz. Şimdi nihai suçlamayı yapma vakti. Aşağıdaki şüphelilerden birini katil olarak seçin.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Caner Aksoy Accusation Card -->
+                <button onclick="accuseCharacter('Caner AKSOY')" class="p-4 bg-slate-950 hover:bg-slate-900/80 border border-slate-800 hover:border-emerald-900/50 rounded-xl text-left transition-all flex items-start gap-3 group">
+                    <span class="text-2xl p-2 bg-slate-900 rounded-lg group-hover:bg-slate-800">🏰</span>
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-200">Caner AKSOY (Ev Sahibi)</h4>
+                        <p class="text-xs text-slate-500 mt-1">Cinayeti onun işlediğini ve villanın sahibi olduğu için delilleri kolayca kararttığını düşünüyorsanız suçlayın.</p>
+                    </div>
+                </button>
+
+                <!-- Melis Gürel Accusation Card -->
+                <button onclick="accuseCharacter('Melis GÜREL')" class="p-4 bg-slate-950 hover:bg-slate-900/80 border border-slate-800 hover:border-emerald-900/50 rounded-xl text-left transition-all flex items-start gap-3 group">
+                    <span class="text-2xl p-2 bg-slate-900 rounded-lg group-hover:bg-slate-800">💃</span>
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-200">Melis GÜREL (Şüpheli 2 / Tanık)</h4>
+                        <p class="text-xs text-slate-500 mt-1">Balkondaki gizli ilişkiyi kullanarak Selim'i aşağı ittiğini ve yalanlarla suçu başkasına attığını düşünüyorsanız seçin.</p>
+                    </div>
+                </button>
+
+                <!-- Arda Kural Accusation Card -->
+                <button onclick="accuseCharacter('Arda KURAL')" class="p-4 bg-slate-950 hover:bg-slate-900/80 border border-slate-800 hover:border-emerald-900/50 rounded-xl text-left transition-all flex items-start gap-3 group">
+                    <span class="text-2xl p-2 bg-slate-900 rounded-lg group-hover:bg-slate-800">🤵</span>
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-200">Arda KURAL (Şüpheli Avukatı)</h4>
+                        <p class="text-xs text-slate-500 mt-1">Zimmetine geçirdiği paralar ortaya çıkmasın diye ortağını boğup aşağı attığını düşünüyorsanız adaleti yerine getirin.</p>
+                    </div>
+                </button>
+
+                <!-- Leyla Sönmez Accusation Card -->
+                <button onclick="accuseCharacter('Leyla SÖNMEZ')" class="p-4 bg-slate-950 hover:bg-slate-900/80 border border-slate-800 hover:border-emerald-900/50 rounded-xl text-left transition-all flex items-start gap-3 group">
+                    <span class="text-2xl p-2 bg-slate-900 rounded-lg group-hover:bg-slate-800">👩&zwj;💼</span>
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-200">Leyla SÖNMEZ (Aile Avukatı)</h4>
+                        <p class="text-xs text-slate-500 mt-1">Miras meselelerinden dolayı kurbanı ortadan kaldırıp tüm mirası kendine akıttığını düşünüyorsanız suçlayın.</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Accusation Resolution Feedback -->
+            <div id="accusation-feedback" class="hidden mt-6 p-4 rounded-lg text-sm">
+                <!-- Dynamic text injected by JS -->
+            </div>
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="bg-slate-950 border-t border-slate-800 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+        <div class="flex items-center gap-2">
+            <span class="text-red-600 font-bold">● VİLLA 402 CASE SYSTEM</span>
+            <span>|</span>
+            <span>Gelişmiş Savcılık & Siber Delil Ağı Modülü</span>
+        </div>
+        <p>&copy; 2026 T.C. Adalet Bakanlığı / Kriminal Bilgi Sistemleri. Her hakkı saklıdır.</p>
+    </div>
+</footer>
+
+<script>
+    // State variables
+    let CURRENT_LOGGED_IN_USER = null;
+    let ACTIVE_CHAR_TAB = 'goals';
+    let SYSTEM_AUDIO_CONTEXT = null;
+    let CURRENT_TARGET_LOCKED_PANEL = null;
+
+    // Realtime Clock simulation
+    function updateClock() {
+        const timeContainer = document.getElementById('system-time');
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        timeContainer.innerText = `SİSTEM SAATİ: ${timeStr} | AKTİF SORUŞTURMA`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Persistent Shared Notepad Logic (Local Storage)
+    const notepad = document.getElementById('shared-notepad');
+    const cachedNotes = localStorage.getItem('villa402_shared_notes');
+    if (cachedNotes) {
+        notepad.value = cachedNotes;
+    }
+    notepad.addEventListener('input', (e) => {
+        localStorage.setItem('villa402_shared_notes', e.target.value);
+    });
+
+    // Render global locks badges
+    function updateLockBadges() {
+        const panels = ['autopsy', 'uv-scanner', 'audio-decoder', 'alibi-matrix'];
+        panels.forEach(p => {
+            const isUnlocked = getClearanceState(p);
+            const badge = document.getElementById(`lock-badge-${p}`);
+            if (badge) {
+                if (isUnlocked) {
+                    badge.innerHTML = `<i class="fa-solid fa-unlock text-emerald-500"></i>`;
+                } else {
+                    badge.innerHTML = `<i class="fa-solid fa-lock text-red-500"></i>`;
+                }
+            }
+        });
+    }
+    updateLockBadges();
+
+    // Check if a room is unlocked
+    function getClearanceState(panelId) {
+        if (panelId === 'autopsy') return GAME_DB.securityClearance.autopsy.unlocked;
+        if (panelId === 'uv-scanner' || panelId === 'uvScanner') return GAME_DB.securityClearance.uvScanner.unlocked;
+        if (panelId === 'audio-decoder' || panelId === 'audioDecoder') return GAME_DB.securityClearance.audioDecoder.unlocked;
+        if (panelId === 'alibi-matrix' || panelId === 'alibiMatrix') return GAME_DB.securityClearance.alibiMatrix.unlocked;
+        return true;
+    }
+
+    // Try to access a panel. If locked and not prosecutor, show clearance wall.
+    function tryAccessPanel(panelId) {
+        const isProsecutor = CURRENT_LOGGED_IN_USER && CURRENT_LOGGED_IN_USER.roleType === 'investigator' && CURRENT_LOGGED_IN_USER.name === 'Mete KAĞAN';
+        const isUnlocked = getClearanceState(panelId);
+
+        if (isUnlocked || isProsecutor) {
+            setActivePanel(panelId);
+        } else {
+            CURRENT_TARGET_LOCKED_PANEL = panelId;
+            setActivePanel('clearance-wall');
+            document.getElementById('clearance-key-input').value = "";
+            document.getElementById('clearance-error-msg').classList.add('hidden');
+        }
+    }
+
+    // Active screen panels
+    function setActivePanel(panelId) {
+        const panels = ['general-dossier', 'autopsy', 'uv-scanner', 'audio-decoder', 'alibi-matrix', 'desk-safe', 'accusation', 'clearance-wall'];
+        panels.forEach(p => {
+            const el = document.getElementById(`panel-${p}`);
+            if (el) el.classList.add('hidden');
+        });
+
+        const targetPanel = document.getElementById(`panel-${panelId}`);
+        if (targetPanel) {
+            targetPanel.classList.remove('hidden');
+        }
+    }
+
+    function toggleGlobalDossier() {
+        setActivePanel('general-dossier');
+    }
+
+    // Submit Security clearance code from wall
+    function submitClearanceKey() {
+        const enteredCode = document.getElementById('clearance-key-input').value.trim().toUpperCase();
+        let targetKey = "";
+        let dbRef = null;
+
+        if (CURRENT_TARGET_LOCKED_PANEL === 'autopsy') {
+            targetKey = GAME_DB.securityClearance.autopsy.code;
+            dbRef = GAME_DB.securityClearance.autopsy;
+        } else if (CURRENT_TARGET_LOCKED_PANEL === 'uv-scanner') {
+            targetKey = GAME_DB.securityClearance.uvScanner.code;
+            dbRef = GAME_DB.securityClearance.uvScanner;
+        } else if (CURRENT_TARGET_LOCKED_PANEL === 'audio-decoder') {
+            targetKey = GAME_DB.securityClearance.audioDecoder.code;
+            dbRef = GAME_DB.securityClearance.audioDecoder;
+        } else if (CURRENT_TARGET_LOCKED_PANEL === 'alibi-matrix') {
+            targetKey = GAME_DB.securityClearance.alibiMatrix.code;
+            dbRef = GAME_DB.securityClearance.alibiMatrix;
+        }
+
+        if (enteredCode === targetKey) {
+            dbRef.unlocked = true;
+            updateLockBadges();
+            setActivePanel(CURRENT_TARGET_LOCKED_PANEL);
+            renderProsecutorControls();
+        } else {
+            const err = document.getElementById('clearance-error-msg');
+            err.classList.remove('hidden');
+            setTimeout(() => err.classList.add('hidden'), 3000);
+        }
+    }
+
+    // Toggle Clearance directly as Prosecutor
+    function toggleGlobalClearance(type) {
+        if (type === 'autopsy') {
+            GAME_DB.securityClearance.autopsy.unlocked = !GAME_DB.securityClearance.autopsy.unlocked;
+        } else if (type === 'uvScanner') {
+            GAME_DB.securityClearance.uvScanner.unlocked = !GAME_DB.securityClearance.uvScanner.unlocked;
+        } else if (type === 'audioDecoder') {
+            GAME_DB.securityClearance.audioDecoder.unlocked = !GAME_DB.securityClearance.audioDecoder.unlocked;
+        } else if (type === 'alibiMatrix') {
+            GAME_DB.securityClearance.alibiMatrix.unlocked = !GAME_DB.securityClearance.alibiMatrix.unlocked;
+        }
+        updateLockBadges();
+        renderProsecutorControls();
+    }
+
+    function renderProsecutorControls() {
+        const btnAutopsy = document.getElementById('yetki-btn-autopsy');
+        const btnUv = document.getElementById('yetki-btn-uvScanner');
+        const btnAudio = document.getElementById('yetki-btn-audioDecoder');
+        const btnAlibi = document.getElementById('yetki-btn-alibiMatrix');
+
+        if (GAME_DB.securityClearance.autopsy.unlocked) {
+            btnAutopsy.innerText = "Kapat";
+            btnAutopsy.classList.replace('bg-emerald-900', 'bg-red-900');
+        } else {
+            btnAutopsy.innerText = "Direkt Aç";
+            btnAutopsy.classList.replace('bg-red-900', 'bg-emerald-900');
+        }
+
+        if (GAME_DB.securityClearance.uvScanner.unlocked) {
+            btnUv.innerText = "Kapat";
+            btnUv.classList.replace('bg-emerald-900', 'bg-red-900');
+        } else {
+            btnUv.innerText = "Direkt Aç";
+            btnUv.classList.replace('bg-red-900', 'bg-emerald-900');
+        }
+
+        if (GAME_DB.securityClearance.audioDecoder.unlocked) {
+            btnAudio.innerText = "Kapat";
+            btnAudio.classList.replace('bg-emerald-900', 'bg-red-900');
+        } else {
+            btnAudio.innerText = "Direkt Aç";
+            btnAudio.classList.replace('bg-red-900', 'bg-emerald-900');
+        }
+
+        if (GAME_DB.securityClearance.alibiMatrix.unlocked) {
+            btnAlibi.innerText = "Kapat";
+            btnAlibi.classList.replace('bg-emerald-900', 'bg-red-900');
+        } else {
+            btnAlibi.innerText = "Direkt Aç";
+            btnAlibi.classList.replace('bg-red-900', 'bg-emerald-900');
+        }
+    }
+
+    // Clue portal logic
+    function submitClueCode() {
+        const codeInput = document.getElementById('clue-search-input').value.trim().toUpperCase();
+        
+        if (GAME_DB.clues[codeInput]) {
+            GAME_DB.clues[codeInput].unlocked = true;
+            document.getElementById('clue-search-input').value = "";
+            renderCluesList();
+            alert(`YENİ KANIT ÇÖZÜLDÜ: ${GAME_DB.clues[codeInput].title}`);
+        } else {
+            const inputField = document.getElementById('clue-search-input');
+            inputField.classList.add('border-red-500', 'bg-red-950/20');
+            setTimeout(() => {
+                inputField.classList.remove('border-red-500', 'bg-red-950/20');
+            }, 1000);
+        }
+    }
+
+    function renderCluesList() {
+        const container = document.getElementById('clues-list-container');
+        container.innerHTML = "";
+
+        let hasUnlockedClues = false;
+
+        Object.keys(GAME_DB.clues).forEach(key => {
+            const item = GAME_DB.clues[key];
+            if (item.unlocked) {
+                hasUnlockedClues = true;
+                const div = document.createElement('div');
+                div.className = "p-3 bg-emerald-950/30 border border-emerald-900/50 rounded-lg text-xs space-y-1 transition-all";
+                div.innerHTML = `
+                    <div class="flex justify-between items-center border-b border-emerald-900/20 pb-1">
+                        <span class="font-bold text-emerald-400 font-mono">[${key}] ${item.title}</span>
+                        <span class="text-[9px] text-emerald-500 uppercase font-bold">Doğrulandı</span>
+                    </div>
+                    <p class="text-slate-300 font-sans leading-relaxed mt-1">${item.content}</p>
+                `;
+                container.appendChild(div);
+            }
+        });
+
+        if (!hasUnlockedClues) {
+            container.innerHTML = `<div class="text-[10px] text-slate-500 text-center py-2 italic border border-dashed border-slate-800 rounded">Henüz kilidi açılmış ortak kanıt bulunmuyor.</div>`;
+        }
+    }
+
+    // Character Login Handler
+    function handleLogin(event) {
+        event.preventDefault();
+        const codeInput = document.getElementById('char-code-input').value.trim().toUpperCase();
+        
+        if (GAME_DB.roles[codeInput]) {
+            CURRENT_LOGGED_IN_USER = GAME_DB.roles[codeInput];
+            renderUserDashboard();
+            document.getElementById('login-card').classList.add('hidden');
+            document.getElementById('character-card').classList.remove('hidden');
+        } else {
+            const inputField = document.getElementById('char-code-input');
+            inputField.classList.add('border-red-500', 'bg-red-950/20');
+            setTimeout(() => {
+                inputField.classList.remove('border-red-500', 'bg-red-950/20');
+            }, 1000);
+        }
+    }
+
+    function handleLogout() {
+        CURRENT_LOGGED_IN_USER = null;
+        document.getElementById('char-code-input').value = "";
+        document.getElementById('character-card').classList.add('hidden');
+        document.getElementById('login-card').classList.remove('hidden');
+    }
+
+    // Switch tabs within the user space
+    function switchCharTab(tabId) {
+        ACTIVE_CHAR_TAB = tabId;
+        const tabs = ['goals', 'secrets', 'secure-files', 'savci-yetki'];
+        tabs.forEach(t => {
+            const btn = document.getElementById(`tab-btn-${t}`);
+            const pane = document.getElementById(`char-tab-${t}`);
+            
+            if (btn && pane) {
+                if (t === tabId) {
+                    btn.classList.add('border-blue-500', 'text-blue-400', 'font-bold');
+                    btn.classList.remove('border-transparent', 'text-slate-400');
+                    pane.classList.remove('hidden');
+                } else {
+                    btn.classList.add('border-transparent', 'text-slate-400');
+                    btn.classList.remove('border-blue-500', 'text-blue-400', 'font-bold');
+                    pane.classList.add('hidden');
+                }
+            }
+        });
+    }
+
+    // Render logged in character details
+    function renderUserDashboard() {
+        if (!CURRENT_LOGGED_IN_USER) return;
+
+        document.getElementById('char-avatar').innerText = CURRENT_LOGGED_IN_USER.avatar;
+        document.getElementById('char-name').innerText = CURRENT_LOGGED_IN_USER.name;
+        document.getElementById('char-title').innerText = CURRENT_LOGGED_IN_USER.title;
+
+        // Render Goals list
+        const goalsContainer = document.getElementById('goals-list');
+        goalsContainer.innerHTML = '';
+        CURRENT_LOGGED_IN_USER.objectives.forEach(obj => {
+            const li = document.createElement('li');
+            li.className = 'pl-2 border-l-2 border-red-500/40 text-slate-300';
+            li.innerText = obj;
+            goalsContainer.appendChild(li);
+        });
+
+        // Render Secrets
+        document.getElementById('secret-text').innerText = CURRENT_LOGGED_IN_USER.secret;
+
+        // Reset and prepare secure digital file view
+        document.getElementById('secure-file-title').innerText = `Kilitli Dosya: ${CURRENT_LOGGED_IN_USER.privateFile.title}`;
+        document.getElementById('secure-file-key').value = '';
+        document.getElementById('secure-file-lock-screen').classList.remove('hidden');
+        document.getElementById('secure-file-content').classList.add('hidden');
+        document.getElementById('lock-error-msg').classList.add('hidden');
+        
+        // Show prosecutor tab if logged-in user is Prosecutor Mete Kağan
+        const yetkiBtn = document.getElementById('tab-btn-savci-yetki');
+        if (CURRENT_LOGGED_IN_USER.name === 'Mete KAĞAN') {
+            yetkiBtn.classList.remove('hidden');
+            renderProsecutorControls();
+        } else {
+            yetkiBtn.classList.add('hidden');
+        }
+
+        switchCharTab('goals');
+    }
+
+    // Unlock secure character file
+    function unlockSecureFile() {
+        if (!CURRENT_LOGGED_IN_USER) return;
+        
+        const enteredCode = document.getElementById('secure-file-key').value.trim().toUpperCase();
+        const correctCode = CURRENT_LOGGED_IN_USER.privateFile.code;
+
+        if (enteredCode === correctCode) {
+            document.getElementById('secure-file-lock-screen').classList.add('hidden');
+            document.getElementById('secure-file-content').classList.remove('hidden');
+            
+            document.getElementById('unlocked-file-title').innerHTML = `<i class="fa-solid fa-unlock text-emerald-500"></i> ${CURRENT_LOGGED_IN_USER.privateFile.title}`;
+            document.getElementById('unlocked-file-body').innerText = CURRENT_LOGGED_IN_USER.privateFile.content;
+        } else {
+            const errorMsg = document.getElementById('lock-error-msg');
+            errorMsg.classList.remove('hidden');
+            setTimeout(() => {
+                errorMsg.classList.add('hidden');
+            }, 3000);
+        }
+    }
+
+    // Autopsy Points details mapper
+    const AUTOPSY_POINTS = {
+        head: {
+            title: "Kafa Bölgesi Muayenesi",
+            text: "Kafatasında herhangi bir çatlak, sarsıntı veya darbe izine rastlanmamıştır.\nKurbanın düşerken bilincinin yerinde olduğu ve baygın olmadığı tahmin ediliyor.\nAlkol seviyesi: 0.45 promil (oldukça düşük)."
+        },
+        neck: {
+            title: "Boyun ve Boğaz Muayenesi [KRİTİK BULGU]",
+            text: "Hyoid kemiği (dil kemiği) bölgesinde hafif ezilmeler saptandı.\nBu hasar sadece elle sıkma (arkadan boğulma teşebbüsü) sonucu oluşabilir.\nKurban balkondan düşmeden saniyeler önce biriyle boğuşmuş!"
+        },
+        torso: {
+            title: "Toraks / Göğüs Kafesi Analizi",
+            text: "Yüksekten sert düşmeye bağlı iç organ yaralanması ana ölüm nedenidir.\nGöğüs kısmında herhangi bir kesici/delici alet veya ateşli silah yarası saptanmamıştır."
+        },
+        leftarm: {
+            title: "Sol Üst Ekstremite İncelemesi",
+            text: "Sol dirsek çevresinde hafif sıyrıklar mevcut.\nDüşüş öncesi zeminle sürtünmeden kaynaklanmış olabilir."
+        },
+        rightarm: {
+            title: "Sağ Üst Ekstremite & Parmaklar [KRİTİK BULGU]",
+            text: "Kurbanın sağ parmak uçlarında ve tırnak aralarında mavi renkli, yağ bazlı yağlı boya veya lif izi saptanmıştır.\nKurban, boğuşma sırasında katilin lacivert ipek ceketine tutunmuş veya eldivenini tırmalamış olabilir. İpucu kodu: MAVİ-LİF"
+        },
+        legs: {
+            title: "Alt Ekstremite (Bacaklar & Ayaklar)",
+            text: "Bacak kemiklerinde çarpmanın şiddetiyle çoklu kırıklar oluşmuş.\nAncak asıl garip olan, kurbanın ayakkabılarının balkondan 3 metre uzakta bahçede bulunmasıdır.\nİntiharlarda ayakkabılar bu kadar fırlamaz, bu da bir savrulma gücü olduğunu gösterir."
+        }
+    };
+
+    function showAutopsyPoint(pointKey) {
+        if (AUTOPSY_POINTS[pointKey]) {
+            document.getElementById('autopsy-point-title').innerText = AUTOPSY_POINTS[pointKey].title;
+            document.getElementById('autopsy-point-text').innerText = AUTOPSY_POINTS[pointKey].text;
+        }
+    }
+
+    let ACTIVE_FILTERS = {
+        uv: false,
+        zoom: false
+    };
+
+    function toggleFilter(filterType) {
+        ACTIVE_FILTERS[filterType] = !ACTIVE_FILTERS[filterType];
+        
+        const lensOverlay = document.getElementById('uv-lens-overlay');
+        const blueFiber = document.getElementById('uv-blue-fiber');
+        const fingerprints = document.getElementById('uv-fingerprints');
+        const photoFrame = document.getElementById('photo-frame');
+        const scanLog = document.getElementById('uv-analysis-text');
+
+        if (filterType === 'uv') {
+            if (ACTIVE_FILTERS.uv) {
+                lensOverlay.classList.remove('opacity-0');
+                lensOverlay.classList.add('opacity-100');
+                blueFiber.classList.remove('hidden');
+                fingerprints.classList.remove('opacity-0');
+            } else {
+                lensOverlay.classList.add('opacity-0');
+                lensOverlay.classList.remove('opacity-100');
+                blueFiber.classList.add('hidden');
+                fingerprints.classList.add('opacity-0');
+            }
+        }
+
+        if (filterType === 'zoom') {
+            if (ACTIVE_FILTERS.zoom) {
+                photoFrame.classList.add('scale-150', 'translate-x-12', 'translate-y-6');
+            } else {
+                photoFrame.classList.remove('scale-150', 'translate-x-12', 'translate-y-6');
+            }
+        }
+
+        // Update Scan Log based on combined filters
+        if (ACTIVE_FILTERS.uv && ACTIVE_FILTERS.zoom) {
+            scanLog.innerHTML = `<strong class="text-emerald-400">UV + ZOOM ANALİZİ:</strong><br>
+            Balkon korkuluklarında temizlenmeye çalışılmış silik bir parmak izi (<i class="fa-solid fa-fingerprint text-emerald-400"></i>) saptandı.<br>
+            Korkuluğun kenarında sıkışmış <span class="text-blue-400 font-bold">Mavi İpek Lifleri</span> seçiliyor. Bu lifler, pahalı bir lacivert İtalyan cekete ait olabilir. İpucu veritabanına girilebilecek kod kelimesi: <strong>MAVİ-LİF</strong>`;
+        } else if (ACTIVE_FILTERS.uv) {
+            scanLog.innerHTML = `<strong class="text-blue-400">UV ANALİZİ AKTİF:</strong><br>
+            Balkon kapısında biyolojik lekeler ve korkuluklarda kimyasal mavi parlamalar seçiliyor.<br>
+            Zerdeçal ve kimyasal bazlı parmak izi lekeleri tespit edildi.`;
+        } else if (ACTIVE_FILTERS.zoom) {
+            scanLog.innerHTML = `<strong class="text-slate-300">ZOOM AKTİF:</strong><br>
+            Balkonun korkuluğuna yaklaşıldı. Korkulukların kenarında aşınmalar ve çizikler göze çarpıyor.`;
+        } else {
+            scanLog.innerText = "Filtreleri aktif ederek olay yeri görselinde gizli kalmış mikro-kanıtları gün yüzüne çıkarın.";
+        }
+    }
+
+    let IS_PLAYING_AUDIO = false;
+    let AUDIO_PLAYBACK_TIMER = null;
+
+    function playSimulatedAudio() {
+        if (IS_PLAYING_AUDIO) {
+            stopSimulatedAudio();
+            return;
+        }
+
+        IS_PLAYING_AUDIO = true;
+        document.getElementById('audio-status-pill').innerText = "ÇALINIYOR";
+        document.getElementById('audio-status-pill').classList.replace('text-slate-400', 'text-amber-400');
+        
+        let counter = 0;
+        const timerContainer = document.getElementById('audio-timer');
+        const soundwaveBars = document.querySelectorAll('#soundwave-container div');
+
+        AUDIO_PLAYBACK_TIMER = setInterval(() => {
+            counter++;
+            if (counter > 8) {
+                stopSimulatedAudio();
+                return;
+            }
+            timerContainer.innerText = `00:0${counter} / 00:08`;
+
+            soundwaveBars.forEach(bar => {
+                const randomHeight = Math.floor(Math.random() * 50) + 10;
+                bar.style.height = `${randomHeight}px`;
+            });
+        }, 1000);
+
+        try {
+            if (!SYSTEM_AUDIO_CONTEXT) {
+                SYSTEM_AUDIO_CONTEXT = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (SYSTEM_AUDIO_CONTEXT.state === 'suspended') {
+                SYSTEM_AUDIO_CONTEXT.resume();
+            }
+            
+            const osc = SYSTEM_AUDIO_CONTEXT.createOscillator();
+            const gainNode = SYSTEM_AUDIO_CONTEXT.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(SYSTEM_AUDIO_CONTEXT.destination);
+            
+            osc.frequency.setValueAtTime(120, SYSTEM_AUDIO_CONTEXT.currentTime);
+            gainNode.gain.setValueAtTime(0.08, SYSTEM_AUDIO_CONTEXT.currentTime);
+            
+            osc.start();
+            osc.stop(SYSTEM_AUDIO_CONTEXT.currentTime + 8);
+        } catch (e) {
+            console.log("Audio hum bypass");
+        }
+    }
+
+    function stopSimulatedAudio() {
+        IS_PLAYING_AUDIO = false;
+        clearInterval(AUDIO_PLAYBACK_TIMER);
+        document.getElementById('audio-status-pill').innerText = "DURDURULDU";
+        document.getElementById('audio-status-pill').classList.replace('text-amber-400', 'text-slate-400');
+        document.getElementById('audio-timer').innerText = "00:00 / 00:08";
+    }
+
+    function updateAudioAnalysis() {
+        const noiseVal = document.getElementById('filter-noise').value;
+        const voiceVal = document.getElementById('filter-voice').value;
+        const analysisOutput = document.getElementById('audio-analysis-output');
+
+        if (noiseVal >= 65 && voiceVal >= 75) {
+            analysisOutput.innerHTML = `<span class="text-emerald-400 font-bold">✓ SES BAŞARIYLA AYRIŞTIRILDI:</span><br>
+            <span class="italic text-slate-200">"...Balkon Kaydı (Saat 22:11):"</span><br>
+            <strong>Ses 1 (Kurban Selim):</strong> "Arda... Ne yaptığını biliyorum! Tüm o hesap belgelerini aldım! Artık bittin!"<br>
+            <strong>Ses 2 (Şüpheli):</strong> "(Soğuk bir fısıltı) O belgeleri asla kimse görmeyecek, Selim!" (Darbe sesi, ardından düşme çığlığı)<br>
+            <span class="text-emerald-500 font-bold">İpucu veritabanına girilecek şifre: HESAP-99</span>`;
+        } else if (noiseVal >= 50) {
+            analysisOutput.innerHTML = `<span class="text-amber-400">Kısmi Ayrışma:</span> Cızırtı azaldı ama rüzgar uğultusu konuşmaları anlaşılmaz kılıyor. Ses frekans ayarını (Vokal Boost) artırın.`;
+        } else {
+            analysisOutput.innerText = "Parazit ve rüzgar hışırtısı çok yoğun. Doğru filtre değerlerine (Parazit Baskılama ve Vokal Boost) ulaşın.";
+        }
+    }
+
+    // Alibi Checks Matcher
+    function checkAlibis() {
+        const arda = document.getElementById('alibi-val-arda').value;
+        const caner = document.getElementById('alibi-val-caner').value;
+        const melis = document.getElementById('alibi-val-melis').value;
+        const leyla = document.getElementById('alibi-val-leyla').value;
+
+        // Correct configuration: Arda lied (yalan), others told truth (gerçek)
+        if (arda === 'false' && caner === 'true' && melis === 'true' && leyla === 'true') {
+            document.getElementById('signal-radar-screen').classList.remove('hidden');
+            document.getElementById('signal-radar-screen').scrollIntoView({ behavior: 'smooth' });
+            alert("✓ TEBRİKLER: Şüphelilerin mazeret matrisi doğrulandı! Gerçek zamanlı baz istasyonu siber radar şebekesi açıldı.");
+        } else {
+            alert("❌ HATALI MATRIX: Bazı şüphelilerin durum değerlendirmeleri ifadeleriyle çelişiyor. Çapraz sorgulara göre tekrar deneyin!");
+        }
+    }
+
+    // Radar Signals Info DB
+    const RADAR_SIGNALS = {
+        selim: {
+            title: "Selim [Kurban] - GPRS Sinyal Dökümü",
+            desc: "Telefon: iPhone 15 Pro\nBaz İstasyonu Hücresi: Villa 402 - Sektör A\nSinyal Seviyesi: %96\nSaat 22:12 Konumu: Teras Balkon Sınırı\nBulgu: Kurban olay saatinde balkonda fiziki olarak mevcuttur. Telefonu düşüşten sonra bahçeye yuvarlanmıştır."
+        },
+        arda: {
+            title: "Arda KURAL [Şüpheli 2] - GPRS Sinyal Dökümü",
+            desc: "Telefon: Samsung Galaxy S24 Ultra\nBaz İstasyonu Hücresi: Villa 402 - Sektör A\nSinyal Seviyesi: %98\nSaat 22:12 Konumu: Teras Balkon Sınırı\nBulgu: Şüphelinin telefon sinyali, mazeretinde belirttiği zemin katın aksine kurbanın hemen yanında, terasa bitişik balkonda yakalanmıştır! Mazereti kesin olarak yalandır."
+        },
+        melis: {
+            title: "Melis GÜREL [Şüpheli 2] - GPRS Sinyal Dökümü",
+            desc: "Telefon: iPhone 13\nBaz İstasyonu Hücresi: Villa 402 - Sektör A (Gölge Segment)\nSinyal Seviyesi: %75\nSaat 22:12 Konumu: Teras Köşe Koltuk Grubu\nBulgu: Şüphelinin mazeretinde belirttiği terasın gölgelik karanlık köşesinde bulunduğu baz verileriyle %100 uyuşmaktadır."
+        },
+        caner: {
+            title: "Caner AKSOY [Şüpheli 1] - GPRS Sinyal Dökümü",
+            desc: "Telefon: iPhone 14 Pro\nBaz İstasyonu Hücresi: Villa 402 - Sektör B (İç Mekan)\nSinyal Seviyesi: %90\nSaat 22:12 Konumu: Giriş Kat Mutfak / Servis Holü\nBulgu: Telefon sinyali, mutfak personeliyle catering koordinasyonu yaptığı iddiasını tamamen doğrulamaktadır."
+        },
+        leyla: {
+            title: "Leyla SÖNMEZ [Avukat] - GPRS Sinyal Dökümü",
+            desc: "Telefon: iPhone 15\nBaz İstasyonu Hücresi: Villa 402 - Sektör B (İç Mekan)\nSinyal Seviyesi: %88\nSaat 22:12 Konumu: Çalışma Odası Masa Başı\nBulgu: Telefon sinyali, vasiyet hazırlıkları için kurbanın çalışma masasında çalıştığı mazeretini doğrulamaktadır."
+        }
+    };
+
+    function showRadarSignal(characterKey) {
+        if (RADAR_SIGNALS[characterKey]) {
+            document.getElementById('radar-signal-title').innerText = RADAR_SIGNALS[characterKey].title;
+            document.getElementById('radar-signal-desc').innerText = RADAR_SIGNALS[characterKey].desc;
+        }
+    }
+
+    // Desk Safe Box PIN Logic
+    function moveNextPin(currentNum, nextId) {
+        const input = document.getElementById(`pin-dig-${currentNum}`);
+        if (input.value.length >= 1) {
+            document.getElementById(nextId).focus();
+        }
+    }
+
+    function checkDeskSafePIN() {
+        const d1 = document.getElementById('pin-dig-1').value;
+        const d2 = document.getElementById('pin-dig-2').value;
+        const d3 = document.getElementById('pin-dig-3').value;
+        const d4 = document.getElementById('pin-dig-4').value;
+        
+        const fullPIN = `${d1}${d2}${d3}${d4}`;
+        const targetPIN = "2412"; // 24 Aralık (Leyla Sönmez'in sırrında gizli olan vasiyet imza tarihi)
+
+        const dialPointer = document.getElementById('safe-dial-pointer');
+        const errorMsg = document.getElementById('safe-pin-error');
+
+        // Spin safe dial graphic for mechanical feeling
+        dialPointer.style.transform = `rotate(${Math.floor(Math.random() * 360) + 720}deg)`;
+
+        setTimeout(() => {
+            if (fullPIN === targetPIN) {
+                errorMsg.classList.add('hidden');
+                document.getElementById('desk-safe-lock-screen').classList.add('hidden');
+                document.getElementById('desk-safe-unlocked-content').classList.remove('hidden');
+                alert("✓ MEKANİZMA AÇILDI: Masanın altındaki gizli çelik bölme başarıyla açıldı! Gizli ajanda yaprağı okuma moduna alındı.");
+            } else {
+                errorMsg.classList.remove('hidden');
+                dialPointer.style.transform = `rotate(0deg)`;
+            }
+        }, 1000);
+    }
+
+    // Accuse decision block
+    function accuseCharacter(charName) {
+        const fbContainer = document.getElementById('accusation-feedback');
+        fbContainer.classList.remove('hidden', 'bg-red-950/40', 'border-red-900', 'bg-emerald-950/40', 'border-emerald-900');
+
+        if (charName === 'Arda KURAL') {
+            fbContainer.classList.add('bg-emerald-950/40', 'border', 'border-emerald-900', 'text-emerald-300');
+            fbContainer.innerHTML = `<h3 class="font-bold text-lg mb-2">⚖️ TEBRİKLER! ADALET YERİNİ BULDU!</h3>
+            <p class="leading-relaxed">
+                Katilin <strong>Arda KURAL</strong> olduğunu kanıtlayarak davayı başarıyla çözdünüz!<br>
+                Zimmetine para geçirdiğini anlayan Selim'i susturmak için balkona takip etmiş, boğazını sıktıktan sonra aşağıya itmiştir.<br>
+                Melis'in çantasına sahte not koyarak suçu onun üzerine atmaya çalışsa da korkulukta kalan <strong>mavi ceket lifleri</strong>, olay yerindeki <strong>altın sarısı lüks çakmağı</strong> ve 22:12'de teras balkonunda yakalanan <strong>GPRS sinyal tespiti</strong> onu sarsılmaz bir şekilde suçlu ilan etmiştir. Oyunu başarıyla tamamladınız!
+            </p>`;
+        } else {
+            fbContainer.classList.add('bg-red-950/40', 'border', 'border-red-900', 'text-red-300');
+            fbContainer.innerHTML = `<h3 class="font-bold text-lg mb-2">❌ YANLIŞ KARAR!</h3>
+            <p class="leading-relaxed">
+                Suçladığınız kişi (<strong>${charName}</strong>) katil değil!<br>
+                Deliller arasında yanlış bir eşleşme yaptınız veya gerçek katil olan Arda Kural'ın yalan manipülasyonlarına kandınız.<br>
+                Lütfen adli tıp verilerini, UV fotoğraf analizindeki mavi lif ipuçlarını, ses dekoderindeki gerçek konuşmaları ve GPRS mazeret sinyallerini tekrar gözden geçirin!
+            </p>`;
+        }
+        
+        fbContainer.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
